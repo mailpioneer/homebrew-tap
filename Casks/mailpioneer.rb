@@ -1,6 +1,6 @@
 cask "mailpioneer" do
-  version "2.1.55"
-  sha256 "2e1d50b76ccf26fbdcc1b2b46b87f57a1c336ade150ff486de5cddd90577a620"
+  version "2.1.57"
+  sha256 "2033ac33026862150f9eec0fcff993a78d1df3c0b0c59734916089051e38ab89"
 
   url "https://mailpioneer.com/download/MailPioneer-#{version}.dmg"
   name "MailPioneer"
