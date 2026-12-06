@@ -1,0 +1,37 @@
+# Reads the live https://mailpioneer.com/surum.json (only releases published from the admin panel)
+# and bumps Casks/mailpioneer.rb when a new version is out.
+name: Update cask
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bump version and sha256
+        run: |
+          python3 - <<'PY'
+          import json, re, urllib.request
+          d = json.load(urllib.request.urlopen("https://mailpioneer.com/surum.json"))
+          v, s = d["version"], d["sha256"]
+          assert re.fullmatch(r"[0-9.]+", v) and re.fullmatch(r"[0-9a-f]{64}", s)
+          assert d["url"] == f"https://mailpioneer.com/download/MailPioneer-{v}.dmg"
+          p = "Casks/mailpioneer.rb"
+          t = open(p).read()
+          n = re.sub(r'version "[^"]+"', f'version "{v}"', t, count=1)
+          n = re.sub(r'sha256 "[^"]+"', f'sha256 "{s}"', n, count=1)
+          if n != t:
+              open(p, "w").write(n)
+              open("/tmp/v", "w").write(v)
+          PY
+      - name: Commit
+        run: |
+          [ -f /tmp/v ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "mailpioneer $(cat /tmp/v)"
+          git push
